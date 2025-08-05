@@ -2,7 +2,9 @@
 export const LANGUAGE_COUNTRIES: Record<string, string[]> = {
   // English speaking countries
   en: [
-    'US', 'GB', 'CA', 'AU', 'NZ', 'IE', 'ZA', 'IN', 'PK', 'NG', 'KE', 'UG', 'TZ', 'GH', 'ZW', 'BW', 'MW', 'ZM', 'SL', 'LR', 'GM', 'MT', 'CY', 'FJ', 'PG', 'SB', 'VU', 'WS', 'TO', 'TV', 'KI', 'NR', 'PW', 'MH', 'FM', 'GU', 'AS', 'VI', 'PR', 'JM', 'TT', 'BB', 'GD', 'LC', 'VC', 'AG', 'DM', 'KN', 'BS', 'BZ', 'GY', 'SR', 'LS', 'SC', 'MU', 'RW', 'SS', 'GI', 'VG', 'KY', 'TC', 'MS', 'PN', 'SH', 'FK', 'AI', 'BM', 'IO', 'GS', 'HM', 'UM', 'NF',
+    'US', 'GB', 'CA', 'AU', 'NZ', 'IE', 'ZA', 'IN', 'PK', 'NG', 'KE', 'UG', 'TZ', 'GH', 'ZW', 'BW', 'MW', 'ZM', 'SL', 'LR', 'GM', 'MT', 'CY', 'FJ', 'PG', 'SB', 'VU', 'WS', 'TO', 'TV',
+    'KI', 'NR', 'PW', 'MH', 'FM', 'GU', 'AS', 'VI', 'PR', 'JM', 'TT', 'BB', 'GD', 'LC', 'VC', 'AG', 'DM', 'KN', 'BS', 'BZ', 'GY', 'SR', 'LS', 'SC', 'MU', 'RW', 'SS', 'GI', 'VG', 'KY',
+    'TC', 'MS', 'PN', 'SH', 'FK', 'AI', 'BM', 'IO', 'GS', 'HM', 'UM', 'NF',
   ],
 
   // Arabic speaking countries
@@ -12,7 +14,8 @@ export const LANGUAGE_COUNTRIES: Record<string, string[]> = {
 
   // French speaking countries
   fr: [
-    'FR', 'CA', 'BE', 'CH', 'LU', 'MC', 'SN', 'CI', 'ML', 'BF', 'NE', 'GN', 'TD', 'CF', 'CG', 'GA', 'CM', 'DJ', 'KM', 'MG', 'SC', 'VU', 'NC', 'PF', 'WF', 'PM', 'MQ', 'GP', 'GF', 'RE', 'YT', 'BL', 'MF', 'BI', 'RW', 'CD', 'TG', 'BJ', 'HT', 'TF',
+    'FR', 'CA', 'BE', 'CH', 'LU', 'MC', 'SN', 'CI', 'ML', 'BF', 'NE', 'GN', 'TD', 'CF', 'CG', 'GA', 'CM', 'DJ', 'KM', 'MG', 'SC', 'VU', 'NC', 'PF', 'WF', 'PM', 'MQ', 'GP', 'GF', 'RE',
+    'YT', 'BL', 'MF', 'BI', 'RW', 'CD', 'TG', 'BJ', 'HT', 'TF',
   ],
 
   // Spanish speaking countries

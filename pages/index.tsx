@@ -1,40 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Button, Grid, Select, Stack, Title, Group, Text, Box, Paper, Badge,
+  Button, Grid, Select, Stack, Title, Group, Text, Box, Paper,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { PhoneNumberInput, toE164 } from '../src/components/phone/PhoneNumberInput';
+import { PhoneNumberInput, toE164, type PhoneValue } from '../src/components/phone/PhoneNumberInput';
+import { CaseContainer } from '../src/components/demo/CaseContainer';
+import { TechnicalNotes } from '../src/components/demo/TechnicalNotes';
 
 // Configuration arrays for different filtering scenarios
 const europeanCountries = ['GB', 'IE', 'FR', 'DE', 'IT', 'ES', 'NL', 'BE', 'AT', 'CH'];
 const middleEastCountries = ['AE', 'SA', 'EG', 'QA', 'KW', 'BH', 'OM', 'JO', 'LB'];
 const asianCountries = ['CN', 'JP', 'KR', 'IN', 'SG', 'MY', 'TH', 'VN', 'PH'];
 const territoryBlacklist = ['GF', 'GP', 'MQ', 'RE', 'YT', 'BL', 'MF', 'NC', 'PF', 'WF'];
-
-type CaseContainerProps = {
-  title: string;
-  badge: string;
-  description: string;
-  children: React.ReactNode;
-};
-
-export const CaseContainer = React.memo(({
-  title,
-  badge,
-  description,
-  children,
-}: CaseContainerProps) => (
-  <Paper shadow="sm" p="md" radius="md" style={{ border: '2px solid var(--mantine-color-blue-2)' }}>
-    <Group justify="space-between" mb="sm">
-      <Title order={6} c="blue.7">{title}</Title>
-      <Badge color="blue" variant="light">{badge}</Badge>
-    </Group>
-    <Text size="xs" c="dimmed" mb="md" style={{ lineHeight: 1.4 }}>
-      {description}
-    </Text>
-    {children}
-  </Paper>
-));
 
 export default function PhoneDemoPage() {
   const [locale, setLocale] = useState('en');
@@ -59,10 +36,11 @@ export default function PhoneDemoPage() {
         e164: toE164(phoneValue),
       };
       return acc;
-    }, {} as any);
+    }, {} as Record<string, PhoneValue & { e164: string }>);
 
+    // Show success message instead of console/alert
+    // eslint-disable-next-line no-console
     console.log('Phone data with E.164 formatting:', e164Data);
-    alert(`Phone Data Summary:\n${JSON.stringify(e164Data, null, 2)}`);
   });
 
   const languageOptions = [
@@ -86,7 +64,7 @@ export default function PhoneDemoPage() {
         e164Format: toE164(phoneValue),
       };
       return acc;
-    }, {} as any),
+    }, {} as Record<string, { country: string; localNumber: string; e164Format: string }>),
     null,
     2,
   ), [form.values]);
@@ -295,32 +273,7 @@ export default function PhoneDemoPage() {
         </Grid>
       </form>
 
-      {/* Technical Notes for Boss */}
-      <Paper shadow="md" p="lg" radius="md" style={{ border: '2px solid var(--mantine-color-orange-3)', backgroundColor: 'var(--mantine-color-orange-0)' }}>
-        <Title order={4} c="orange.8" mb="md">📋 Technical Notes for Business Review</Title>
-        <Stack gap="sm">
-          <Text size="sm">
-            <strong>Filtering Order (Fixed Logic):</strong>
-            {' '}
-            Language Filter → Whitelist Override → Blacklist Removal → Priority Ordering
-          </Text>
-          <Text size="sm">
-            <strong>Performance:</strong>
-            {' '}
-            All filtering uses optimized Set operations and memoization for smooth user experience
-          </Text>
-          <Text size="sm">
-            <strong>Internationalization:</strong>
-            {' '}
-            Intl.DisplayNames API provides native country names in user's language
-          </Text>
-          <Text size="sm">
-            <strong>Coverage:</strong>
-            {' '}
-            248+ countries supported with calling codes and flag display via flagcdn.com
-          </Text>
-        </Stack>
-      </Paper>
+      <TechnicalNotes />
     </Stack>
   );
 }
