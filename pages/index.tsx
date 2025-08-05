@@ -237,7 +237,7 @@ export default function PhoneDemoPage() {
                 locale="en"
                 filterByLanguage={false}
                 showFlags
-                showDialCodes
+                showDialCodes={false}
               />
             </CaseContainer>
           </Grid.Col>
