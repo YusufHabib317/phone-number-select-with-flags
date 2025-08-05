@@ -49,18 +49,18 @@ interface PhoneNumberInputProps extends Omit<SelectProps, 'data' | 'filter' | 'r
   priorityList?: string[];           // Show these countries at the top
   labelFormat?: 'name' | 'dial';     // Show country name or dial code
   showFlags?: boolean;               // Display country flags (default: true)
+  showDialCodes?: boolean;           // Show calling codes in dropdown (default: true)
   filterByLanguage?: boolean;        // Filter countries by locale language
   numericMode?: boolean;             // Use NumberInput instead of TextInput
   numberInputProps?: Omit<NumberInputProps, 'value' | 'onChange'>;
   textInputProps?: Omit<TextInputProps, 'value' | 'onChange'>;
-  countrySelectWidth?: string | number; // Width of country selector (default: 200)
 }
 ```
 
 ## Key Features
 
 ### 1. Country Selection
-- **Flag Display**: PNG flags from flagcdn.com (72x54px)
+- **Flag Display**: SVG flags from flagcdn.com (24x16px with border)
 - **Search**: Real-time filtering by country name, ISO code, or dial code
 - **Internationalization**: Country names displayed in specified locale
 - **Custom Rendering**: Flags + country names + dial codes in dropdown
@@ -76,6 +76,18 @@ interface PhoneNumberInputProps extends Omit<SelectProps, 'data' | 'filter' | 'r
 - **Priority List**: Pin important countries to the top
 - **Language Filtering**: Show only countries that speak the selected language
 - **Real-time Search**: Deferred search with performance optimization
+
+**Filtering Logic:**
+The component applies filters in this logical order:
+1. **Language filtering** (if `filterByLanguage=true`) - Filters countries by locale language
+2. **Whitelist filtering** (overrides language filter if specified) - Only shows specified countries
+3. **Blacklist filtering** (removes from current set) - Excludes specified countries
+4. **Priority ordering** (pinned countries appear first) - Reorders without duplicates
+
+**Bug Fixes Applied:**
+- Fixed priority logic to prevent duplicate countries in the list
+- Removed language filter dependency on whitelist absence for independent operation
+- Corrected base reference in final country list generation to use filtered set
 
 ### 4. Performance Optimizations
 - **Memoized Data**: Country list computed only when dependencies change
@@ -184,7 +196,7 @@ const e164Number = toE164(phone);
 
 ### `flagSvgUrl(iso2: string): string`
 - Generates flag image URLs from flagcdn.com
-- Returns 72x54px PNG format
+- Returns SVG format flags (24x16px displayed size)  
 - Lowercase ISO2 code required
 
 ### `toE164(value: PhoneValue): string`
@@ -198,6 +210,47 @@ const e164Number = toE164(phone);
 - **Internal Search State**: Manages country dropdown search
 - **Deferred Search**: Performance optimization for real-time filtering
 - **Controlled/Uncontrolled**: Supports both search control patterns
+
+### Filtering Implementation Details
+The filtering system has been redesigned to be more logical and bug-free:
+
+**Original Issues (Fixed):**
+- Priority countries could appear twice in the list
+- Language filtering was incorrectly disabled when whitelist was present
+- Base array reference inconsistency in final list generation
+
+**Current Implementation:**
+```typescript
+// 1. Start with all countries
+let base = ISO2_CODES;
+
+// 2. Apply language filtering if enabled
+if (filterByLanguage) {
+  const lang = (locale ?? 'en').split('-')[0].toLowerCase();
+  const langSet = new Set((LANGUAGE_COUNTRIES[lang] ?? []).map((c) => c.toUpperCase()));
+  base = base.filter((c) => langSet.has(c));
+}
+
+// 3. Apply whitelist filtering (overrides language filtering if specified)
+if (whiteList && whiteList.length > 0) {
+  const w = new Set(whiteList.map((s) => s.toUpperCase()));
+  base = base.filter((c) => w.has(c));
+}
+
+// 4. Apply blacklist filtering (removes from current base)
+const blocked = new Set((blackList ?? []).map((s) => s.toUpperCase()));
+const allowed = base.filter((c) => !blocked.has(c));
+const allowedSet = new Set(allowed);
+
+// 5. Prepare priority list with case normalization
+const pinned = (priorityList ?? []).map((s) => s.toUpperCase());
+const pinnedSet = new Set(pinned);
+
+// 6. Create final ordered list: priority countries first, then remaining allowed countries
+const top = pinned.filter((c) => allowedSet.has(c)).map(mkRow);
+const rest = allowed.filter((c) => !pinnedSet.has(c)).map(mkRow);
+const rows = [...top, ...rest];
+```
 
 ### Rendering Strategy
 - **Custom Option Renderer**: Displays flags, names, and dial codes
