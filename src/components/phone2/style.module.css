@@ -1,0 +1,50 @@
+.phoneContainer { 
+  display: flex;
+  gap: 12px;
+  width: 100%;
+ }
+.phoneWrapper { 
+  flex: 1;
+  min-width: 150px;
+ }
+
+.optionContainer { display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  width: 100%;
+ }
+.optionLeft { 
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.optionFlag { 
+  object-fit: contain;
+  flex-shrink: 0;
+ }
+.optionLabel { 
+  font-size: 14px; 
+}
+.optionDial { 
+  color: #666; 
+  font-size: 13px; 
+  margin-left: 8px; 
+}
+
+.dialCode { 
+  color: #666; 
+  font-size: 14px; 
+  font-weight: 500;
+}
+.flagImage { object-fit: contain; }
+
+.customSelect, .customTextInput {
+  width: 100%; 
+}
+
+@media (max-width: 480px) {
+  .phoneContainer { 
+    flex-direction: column;
+ }
+}

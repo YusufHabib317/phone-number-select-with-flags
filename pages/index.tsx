@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Button, Grid, Select, Stack, Title, Group, Text, Box, Paper,
+  Button, Grid, Select, Stack, Title, Group, Text, Box, Paper, Alert,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { PhoneNumberInput, toE164, type PhoneValue } from '../src/components/phone/PhoneNumberInput';
+import { PhoneInput, toE164, type PhoneValue } from '../src/components/phone2';
 import { CaseContainer } from '../src/components/demo/CaseContainer';
 import { TechnicalNotes } from '../src/components/demo/TechnicalNotes';
 
@@ -15,6 +15,7 @@ const territoryBlacklist = ['GF', 'GP', 'MQ', 'RE', 'YT', 'BL', 'MF', 'NC', 'PF'
 
 export default function PhoneDemoPage() {
   const [locale, setLocale] = useState('en');
+  const [submitMessage, setSubmitMessage] = useState<string | null>(null);
 
   const form = useForm({
     initialValues: {
@@ -38,9 +39,16 @@ export default function PhoneDemoPage() {
       return acc;
     }, {} as Record<string, PhoneValue & { e164: string }>);
 
-    // Show success message instead of console/alert
+    // Show success message with the actual data
+    const dataString = JSON.stringify(e164Data, null, 2);
+    setSubmitMessage(`✅ Form submitted successfully!\n\nSubmitted Data:\n${dataString}`);
+
+    // Also log to console
     // eslint-disable-next-line no-console
     console.log('Phone data with E.164 formatting:', e164Data);
+
+    // Clear the message after 10 seconds (longer since there's more content)
+    setTimeout(() => setSubmitMessage(null), 10000);
   });
 
   const languageOptions = [
@@ -107,13 +115,14 @@ export default function PhoneDemoPage() {
             <CaseContainer
               title="Case 1: Language Filter"
               badge="Language Only"
-              description="Shows only countries that speak the selected language. Useful for targeting specific linguistic regions. No other restrictions applied."
+              description="Shows only countries that speak the selected language."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case1}
                 onChange={(v) => form.setFieldValue('case1', v)}
                 locale={locale}
                 filterByLanguage
+                showCountryNames={false}
               />
             </CaseContainer>
           </Grid.Col>
@@ -125,11 +134,10 @@ export default function PhoneDemoPage() {
               badge="Language + Priority"
               description="Language filtering with priority countries at top."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case2}
                 onChange={(v) => form.setFieldValue('case2', v)}
                 locale={locale}
-                filterByLanguage
                 priorityList={middleEastCountries}
               />
             </CaseContainer>
@@ -142,12 +150,11 @@ export default function PhoneDemoPage() {
               badge="Whitelist"
               description="Shows ONLY specified countries. Overrides language filtering."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case3}
                 onChange={(v) => form.setFieldValue('case3', v)}
                 locale={locale}
                 whiteList={europeanCountries}
-                filterByLanguage={false}
               />
             </CaseContainer>
           </Grid.Col>
@@ -159,7 +166,7 @@ export default function PhoneDemoPage() {
               badge="White + Black"
               description="Start with whitelist, then remove blacklisted countries."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case4}
                 onChange={(v) => form.setFieldValue('case4', v)}
                 locale={locale}
@@ -176,7 +183,7 @@ export default function PhoneDemoPage() {
               badge="Priority"
               description="All countries available, but priority countries appear at the top."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case5}
                 onChange={(v) => form.setFieldValue('case5', v)}
                 locale={locale}
@@ -193,13 +200,12 @@ export default function PhoneDemoPage() {
               badge="Blacklist"
               description="Shows all countries EXCEPT blacklisted ones."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case6}
                 onChange={(v) => form.setFieldValue('case6', v)}
                 locale={locale}
                 blackList={territoryBlacklist}
-                numericMode
-                numberInputProps={{ placeholder: 'Numbers only' }}
+                textInputProps={{ placeholder: 'Numbers only' }}
               />
             </CaseContainer>
           </Grid.Col>
@@ -211,15 +217,13 @@ export default function PhoneDemoPage() {
               badge="All Filters"
               description="Language filter → Whitelist override → Blacklist removal → Priority ordering."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case7}
                 onChange={(v) => form.setFieldValue('case7', v)}
                 locale={locale}
-                filterByLanguage
                 whiteList={[...europeanCountries, ...middleEastCountries]}
                 blackList={['EH', 'GI']}
                 priorityList={['GB', 'FR', 'DE', 'AE', 'SA']}
-                labelFormat="dial"
               />
             </CaseContainer>
           </Grid.Col>
@@ -229,13 +233,12 @@ export default function PhoneDemoPage() {
             <CaseContainer
               title="Case 8: No Filters"
               badge="All Countries"
-              description="Complete global coverage - all 248+ countries available. Default behavior for maximum international reach."
+              description="Complete global coverage - all 248+ countries available."
             >
-              <PhoneNumberInput
+              <PhoneInput
                 value={form.values.case8}
                 onChange={(v) => form.setFieldValue('case8', v)}
                 locale="en"
-                filterByLanguage={false}
                 showFlags
                 showDialCodes={false}
               />
@@ -263,6 +266,26 @@ export default function PhoneDemoPage() {
               >
                 {summary}
               </Box>
+              {submitMessage && (
+                <Alert color="green" mt="md" title="Form Submission Success">
+                  <Box
+                    component="pre"
+                    style={{
+                      backgroundColor: 'var(--mantine-color-gray-0)',
+                      padding: '1rem',
+                      borderRadius: '6px',
+                      border: '1px solid var(--mantine-color-gray-3)',
+                      fontSize: '0.8rem',
+                      overflow: 'auto',
+                      maxHeight: '300px',
+                      whiteSpace: 'pre-wrap',
+                      marginTop: '0.5rem',
+                    }}
+                  >
+                    {submitMessage}
+                  </Box>
+                </Alert>
+              )}
               <Group justify="center" mt="lg">
                 <Button type="submit" size="lg" leftSection="📊">
                   SUBMIT
